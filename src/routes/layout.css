@@ -1,1 +1,84 @@
 @import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+	color-scheme: light;
+	--bg: #ffffff;
+	--surface: #fafafa;
+	--surface-raised: rgba(255, 255, 255, 0.96);
+	--border: #e4e4e7;
+	--text: #18181b;
+	--text-muted: #52525b;
+	--text-faint: #71717a;
+	--grid: #e4e4e7;
+	--axis: #a1a1aa;
+	--crosshair: #52525b;
+	--t0: #71717a;
+	--tooltip-bg: rgba(255, 255, 255, 0.96);
+	--tooltip-border: #e4e4e7;
+	--tooltip-shadow: 0 4px 10px rgb(0 0 0 / 0.12);
+	--nav-bg: #fafafa;
+	--nav-border: #e4e4e7;
+	--brush-fill: #18181b;
+	--brush-fill-opacity: 0.07;
+	--brush-stroke: #71717a;
+	--brush-handle: #52525b;
+	--brush-handle-ring: #ffffff;
+	--fit-marker: #c2410c;
+	--link: #1d4ed8;
+	--notice: #b45309;
+	--dot-ring: #ffffff;
+	/* categorical series palette (dataviz default, light surface) */
+	--series-0: #257de0;
+	--series-1: #f47230;
+	--series-2: #00b894;
+	--series-3: #f2a600;
+	--series-4: #ee7fac;
+	--series-5: #008a17;
+	--series-6: #6a4ce2;
+	--series-7: #ec4647;
+}
+
+:root.dark {
+	color-scheme: dark;
+	--bg: #191919;
+	--surface: #212123;
+	--surface-raised: #26262a;
+	--border: #3a3a3f;
+	--text: #f4f4f5;
+	--text-muted: #a1a1aa;
+	--text-faint: #8e8e97;
+	--grid: rgb(255 255 255 / 0.09);
+	--axis: #71717a;
+	--crosshair: #a1a1aa;
+	--t0: #a1a1aa;
+	--tooltip-bg: #26262a;
+	--tooltip-border: #3f3f46;
+	--tooltip-shadow: 0 6px 16px rgb(0 0 0 / 0.5);
+	--nav-bg: #212123;
+	--nav-border: #3a3a3f;
+	--brush-fill: #f4f4f5;
+	--brush-fill-opacity: 0.08;
+	--brush-stroke: #a1a1aa;
+	--brush-handle: #d4d4d8;
+	--brush-handle-ring: #191919;
+	--fit-marker: #fb923c;
+	--link: #7cb3f5;
+	--notice: #fbbf24;
+	--dot-ring: #191919;
+	/* same hues, stepped for the dark surface */
+	--series-0: #338ced;
+	--series-1: #e76624;
+	--series-2: #00a888;
+	--series-3: #d28e05;
+	--series-4: #e24d8b;
+	--series-5: #0aac23;
+	--series-6: #9887ef;
+	--series-7: #eb6263;
+}
+
+body {
+	background: var(--bg);
+	color: var(--text);
+}

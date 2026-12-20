@@ -1,0 +1,60 @@
+{
+	"updated": "2026-12-20",
+	"series": {
+		"cpi-all-sa": {
+			"first": "1947-01-01",
+			"last": "2026-11-01",
+			"count": 958
+		},
+		"cpi-all-nsa": {
+			"first": "1913-01-01",
+			"last": "2026-11-01",
+			"count": 1366
+		},
+		"cpi-food-sa": {
+			"first": "1947-01-01",
+			"last": "2026-11-01",
+			"count": 958
+		},
+		"cpi-food-nsa": {
+			"first": "1913-01-01",
+			"last": "2026-11-01",
+			"count": 1366
+		},
+		"cpi-shelter-sa": {
+			"first": "1953-01-01",
+			"last": "2026-11-01",
+			"count": 886
+		},
+		"cpi-shelter-nsa": {
+			"first": "1952-12-01",
+			"last": "2026-11-01",
+			"count": 887
+		},
+		"eggs-dozen": {
+			"first": "1980-01-01",
+			"last": "2026-11-01",
+			"count": 562
+		},
+		"gasoline-gallon": {
+			"first": "1976-01-01",
+			"last": "2026-11-01",
+			"count": 611
+		},
+		"big-mac-us": {
+			"first": "2000-04-01",
+			"last": "2026-07-01",
+			"count": 45
+		},
+		"median-income-nominal": {
+			"first": "1984-01-01",
+			"last": "2025-01-01",
+			"count": 42
+		},
+		"median-income-real": {
+			"first": "1984-01-01",
+			"last": "2025-01-01",
+			"count": 42
+		}
+	}
+}
