@@ -26,6 +26,8 @@ export interface SeriesMeta {
 	/** SA/NSA variants of the same concept share a group key. */
 	group: string;
 	source: 'FRED' | 'The Economist';
+	/** Originating agency credited in the sources line. */
+	agency: string;
 	/** e.g. 'CPIAUCSL' */
 	sourceId: string;
 	/** Human page, e.g. https://fred.stlouisfed.org/series/CPIAUCSL */

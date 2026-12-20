@@ -15,6 +15,7 @@ export const catalog: SeriesMeta[] = [
 		seasonal: 'sa',
 		group: 'cpi-all',
 		source: 'FRED',
+		agency: 'U.S. Bureau of Labor Statistics',
 		sourceId: 'CPIAUCSL',
 		sourceUrl: fred('CPIAUCSL')
 	},
@@ -28,6 +29,7 @@ export const catalog: SeriesMeta[] = [
 		seasonal: 'nsa',
 		group: 'cpi-all',
 		source: 'FRED',
+		agency: 'U.S. Bureau of Labor Statistics',
 		sourceId: 'CPIAUCNS',
 		sourceUrl: fred('CPIAUCNS')
 	},
@@ -41,6 +43,7 @@ export const catalog: SeriesMeta[] = [
 		seasonal: 'sa',
 		group: 'cpi-food',
 		source: 'FRED',
+		agency: 'U.S. Bureau of Labor Statistics',
 		sourceId: 'CPIUFDSL',
 		sourceUrl: fred('CPIUFDSL')
 	},
@@ -54,6 +57,7 @@ export const catalog: SeriesMeta[] = [
 		seasonal: 'nsa',
 		group: 'cpi-food',
 		source: 'FRED',
+		agency: 'U.S. Bureau of Labor Statistics',
 		sourceId: 'CPIUFDNS',
 		sourceUrl: fred('CPIUFDNS')
 	},
@@ -67,6 +71,7 @@ export const catalog: SeriesMeta[] = [
 		seasonal: 'sa',
 		group: 'cpi-shelter',
 		source: 'FRED',
+		agency: 'U.S. Bureau of Labor Statistics',
 		sourceId: 'CUSR0000SAH1',
 		sourceUrl: fred('CUSR0000SAH1')
 	},
@@ -80,6 +85,7 @@ export const catalog: SeriesMeta[] = [
 		seasonal: 'nsa',
 		group: 'cpi-shelter',
 		source: 'FRED',
+		agency: 'U.S. Bureau of Labor Statistics',
 		sourceId: 'CUUR0000SAH1',
 		sourceUrl: fred('CUUR0000SAH1')
 	},
@@ -93,6 +99,7 @@ export const catalog: SeriesMeta[] = [
 		seasonal: 'nsa',
 		group: 'eggs-dozen',
 		source: 'FRED',
+		agency: 'U.S. Bureau of Labor Statistics',
 		sourceId: 'APU0000708111',
 		sourceUrl: fred('APU0000708111'),
 		notes: 'U.S. city average retail price.'
@@ -107,6 +114,7 @@ export const catalog: SeriesMeta[] = [
 		seasonal: 'nsa',
 		group: 'gasoline-gallon',
 		source: 'FRED',
+		agency: 'U.S. Bureau of Labor Statistics',
 		sourceId: 'APU000074714',
 		sourceUrl: fred('APU000074714'),
 		notes: 'U.S. city average retail price.'
@@ -121,6 +129,7 @@ export const catalog: SeriesMeta[] = [
 		seasonal: 'nsa',
 		group: 'big-mac-us',
 		source: 'The Economist',
+		agency: 'The Economist',
 		sourceId: 'big-mac-raw-index (USA)',
 		sourceUrl: 'https://github.com/TheEconomist/big-mac-data',
 		notes: 'Roughly semiannual observations from The Economist’s Big Mac index.'
@@ -135,6 +144,7 @@ export const catalog: SeriesMeta[] = [
 		seasonal: 'nsa',
 		group: 'median-income-nominal',
 		source: 'FRED',
+		agency: 'U.S. Census Bureau',
 		sourceId: 'MEHOINUSA646N',
 		sourceUrl: fred('MEHOINUSA646N')
 	},
@@ -148,6 +158,7 @@ export const catalog: SeriesMeta[] = [
 		seasonal: 'nsa',
 		group: 'median-income-real',
 		source: 'FRED',
+		agency: 'U.S. Census Bureau',
 		sourceId: 'MEHOINUSA672N',
 		sourceUrl: fred('MEHOINUSA672N'),
 		notes:

@@ -145,4 +145,24 @@ describe('Sources', () => {
 		chart.setRef({ kind: 'series', group: 'big-mac-us' });
 		expect(await screen.findByText(/The Economist/)).toBeInTheDocument();
 	});
+
+	it('groups credits by agency and only for displayed series', async () => {
+		const chart = make({ selectedGroups: ['cpi-all', 'eggs-dozen'] });
+		render(Sources, { chart });
+		const box = screen.getByTestId('sources');
+		expect(box).toHaveTextContent(
+			'U.S. Bureau of Labor Statistics via FRED (CPIAUCSL, APU0000708111)'
+		);
+		expect(box).not.toHaveTextContent('Census');
+		expect(box).not.toHaveTextContent('Economist');
+		chart.toggleGroup('median-income-nominal');
+		await screen.findByText(/Census Bureau via FRED/);
+		expect(box).toHaveTextContent('U.S. Census Bureau via FRED (MEHOINUSA646N)');
+		chart.toggleGroup('big-mac-us');
+		await screen.findByText(/The Economist/);
+		expect(within(box).getByRole('link', { name: 'The Economist' })).toHaveAttribute(
+			'href',
+			'https://github.com/TheEconomist/big-mac-data'
+		);
+	});
 });

@@ -68,22 +68,21 @@
 		if (!y) return [];
 		const log = chart.config.scale === 'log';
 		let t = y.ticks(log ? 12 : 6);
+		const isDecade = (v: number) => Math.abs(Math.log10(v) - Math.round(Math.log10(v))) < 1e-9;
 		if (log) {
 			t = t.filter((v) => {
 				const m = v / Math.pow(10, Math.floor(Math.log10(v)));
 				return Math.abs(m - 1) < 1e-9 || Math.abs(m - 2) < 1e-9 || Math.abs(m - 5) < 1e-9;
 			});
 		}
-		// Thin so labels keep at least 22px apart (keep decades first on log).
+		// Keep labels at least 22px apart; on log, decades take priority over 2/5 steps.
+		const order = log ? [...t.filter(isDecade), ...t.filter((v) => !isDecade(v))] : t;
 		const kept: number[] = [];
-		let lastPx = Infinity;
-		for (const v of t) {
+		for (const v of order) {
 			const px = y(v);
-			if (Math.abs(lastPx - px) >= 22 || lastPx === Infinity) {
-				kept.push(v);
-				lastPx = px;
-			}
+			if (kept.every((k) => Math.abs(y(k) - px) >= 22)) kept.push(v);
 		}
+		kept.sort((a, b) => a - b);
 		return kept;
 	});
 	const xFormat = $derived(x ? x.tickFormat() : () => '');
@@ -131,6 +130,56 @@
 			Math.abs(a.p.t - hoverT!) <= Math.abs(b.p.t - hoverT!) ? a : b
 		);
 		return { rows, t: nearest.p.t, px: x(nearest.p.t) };
+	});
+
+	// ---- tooltip placement: beside the crosshair, in the vertical band farthest from data ----
+	let tipW = $state(0);
+	let tipH = $state(0);
+	const tip = $derived.by(() => {
+		if (!hover || !x || !y) return null;
+		const rowsN = hover.rows.length;
+		const w = tipW || 200;
+		const h = tipH || 34 + rowsN * 18;
+		const gap = 14;
+		const right = hover.px + gap + w <= iw - 4 || hover.px + gap + w <= hover.px - gap;
+		const left = right ? hover.px + gap : hover.px - gap - w;
+		const x0 = Math.max(0, left);
+		const x1 = x0 + w;
+		// y positions of data (visible lines under the tooltip's x-span) plus hovered points.
+		const ys: number[] = hover.rows.map((r) => y(r.p.v));
+		for (const l of series)
+			for (const p of l.points) {
+				const px = x(p.t);
+				if (px >= x0 - 8 && px <= x1 + 8) ys.push(y(p.v));
+			}
+		const maxTop = Math.max(4, ih - h - 4);
+		let best = 4;
+		let bestScore = -Infinity;
+		for (let i = 0; i <= 24; i++) {
+			const top = 4 + ((maxTop - 4) * i) / 24;
+			let d = Infinity;
+			for (const yy of ys) {
+				const dist = yy < top ? top - yy : yy > top + h ? yy - top - h : 0;
+				if (dist < d) d = dist;
+				if (d === 0) break;
+			}
+			// slight preference for the top on ties
+			const score = d - i * 0.01;
+			if (score > bestScore) {
+				bestScore = score;
+				best = top;
+			}
+		}
+		return { left: x0, top: best };
+	});
+
+	// t0 label sits on the inner side of the line so it never clips at the plot edges.
+	const t0Label = $derived.by(() => {
+		if (t0X === null) return null;
+		const text = chart.derived.t0 ? `t0 · ${chart.derived.t0.slice(0, 7)}` : 't0';
+		const w = text.length * 5.6 + 8;
+		const flip = t0X + 4 + w > iw;
+		return { text, w, x: flip ? t0X - 4 - w : t0X + 4 };
 	});
 
 	function onMove(e: PointerEvent) {
@@ -268,8 +317,27 @@
 						{/each}
 					{/each}
 				</g>
-				{#if t0X !== null}
-					<text x={t0X + 4} y={10} font-size="10" class="fill-zinc-500 dark:fill-zinc-400">t0</text>
+				{#if t0Label}
+					<g pointer-events="none" data-testid="t0-label">
+						<rect
+							x={t0Label.x}
+							y={1}
+							width={t0Label.w}
+							height={14}
+							rx="3"
+							fill="var(--bg)"
+							opacity="0.9"
+						/>
+						<text
+							x={t0Label.x + t0Label.w / 2}
+							y={11.5}
+							text-anchor="middle"
+							font-size="10"
+							class="fill-zinc-500 dark:fill-zinc-400"
+						>
+							{t0Label.text}
+						</text>
+					</g>
 				{/if}
 
 				{#if hover}
@@ -318,13 +386,13 @@
 		</g>
 	</svg>
 
-	{#if hover && x}
+	{#if hover && x && tip}
 		<div
+			bind:clientWidth={tipW}
+			bind:clientHeight={tipH}
 			class="pointer-events-none absolute z-10 rounded-md border px-3 py-2 text-xs"
-			style="background:var(--tooltip-bg); border-color:var(--tooltip-border); box-shadow:var(--tooltip-shadow); top:{m.top +
-				6}px; {hover.px > iw * 0.6
-				? `right:${width - m.left - hover.px + 12}px`
-				: `left:${m.left + hover.px + 12}px`}"
+			style="background:var(--tooltip-bg); border-color:var(--tooltip-border); box-shadow:var(--tooltip-shadow); pointer-events:none; left:{m.left +
+				tip.left}px; top:{m.top + tip.top}px"
 			data-testid="tooltip"
 		>
 			<div class="mb-1 font-medium text-zinc-700 dark:text-zinc-200">{tToDate(hover.t)}</div>

@@ -68,10 +68,9 @@
 		g.call(b);
 		g.select('.selection')
 			.attr('fill', 'var(--brush-fill)')
-			.attr('fill-opacity', 0.14)
+			.attr('fill-opacity', 'var(--brush-fill-opacity)')
 			.attr('stroke', 'var(--brush-stroke)')
 			.attr('stroke-width', 1);
-		g.selectAll('.handle').attr('fill', 'var(--brush-stroke)').attr('fill-opacity', 0.5);
 		brush = b;
 		return () => {
 			g.on('.brush', null);
@@ -163,3 +162,15 @@
 		{/each}
 	</g>
 </svg>
+
+<style>
+	/* Grip bars at both edges of the selection (geometry via CSS so d3 redraws keep them). */
+	:global([data-testid='brush'] .handle) {
+		fill: var(--brush-handle);
+		stroke: var(--brush-handle-ring);
+		stroke-width: 1px;
+		rx: 2px;
+		y: 22%;
+		height: 56%;
+	}
+</style>
