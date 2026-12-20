@@ -7,31 +7,8 @@
 </script>
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -->
+<!-- prettier-ignore -->
 <p class="text-xs leading-relaxed text-zinc-500" data-testid="sources">
-	{#if fred.length}
-		<span>Sources: U.S. Bureau of Labor Statistics, U.S. Census Bureau et al. via FRED (</span>
-		{#each fred as s, i (s.id)}
-			<a
-				class="underline hover:text-zinc-700"
-				href={s.sourceUrl}
-				target="_blank"
-				rel="noreferrer"
-				title={s.label}
-			>
-				{s.sourceId}
-			</a>{#if i < fred.length - 1}<span>, </span>{/if}
-		{/each}<span>)</span>
-	{/if}
-	{#if econ}
-		<span>{fred.length ? '·' : 'Sources:'} Big Mac data:</span>
-
-		<a
-			class="underline hover:text-zinc-700"
-			href="https://github.com/TheEconomist/big-mac-data"
-			target="_blank"
-			rel="noreferrer"
-		>
-			The Economist
-		</a><span>, CC BY 4.0</span>
-	{/if}
+	{#if fred.length}Sources: U.S. Bureau of Labor Statistics, U.S. Census Bureau et al. via FRED ({#each fred as s, i (s.id)}<a class="underline hover:text-zinc-700" href={s.sourceUrl} target="_blank" rel="noreferrer" title={s.label}>{s.sourceId}</a>{i < fred.length - 1 ? ', ' : ''}{/each}){/if}
+	{#if econ}{fred.length ? ' · ' : 'Sources: '}Big Mac data: <a class="underline hover:text-zinc-700" href="https://github.com/TheEconomist/big-mac-data" target="_blank" rel="noreferrer">The Economist</a>, CC BY 4.0{/if}
 </p>

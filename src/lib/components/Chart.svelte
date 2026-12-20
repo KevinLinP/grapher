@@ -66,8 +66,25 @@
 	const xTicks = $derived(x ? x.ticks(Math.max(2, Math.floor(iw / 90))) : []);
 	const yTicks = $derived.by(() => {
 		if (!y) return [];
-		const t = y.ticks(6);
-		return t.length > 12 ? t.filter((_, i) => i % 2 === 0) : t;
+		const log = chart.config.scale === 'log';
+		let t = y.ticks(log ? 12 : 6);
+		if (log) {
+			t = t.filter((v) => {
+				const m = v / Math.pow(10, Math.floor(Math.log10(v)));
+				return Math.abs(m - 1) < 1e-9 || Math.abs(m - 2) < 1e-9 || Math.abs(m - 5) < 1e-9;
+			});
+		}
+		// Thin so labels keep at least 22px apart (keep decades first on log).
+		const kept: number[] = [];
+		let lastPx = Infinity;
+		for (const v of t) {
+			const px = y(v);
+			if (Math.abs(lastPx - px) >= 22 || lastPx === Infinity) {
+				kept.push(v);
+				lastPx = px;
+			}
+		}
+		return kept;
 	});
 	const xFormat = $derived(x ? x.tickFormat() : () => '');
 
