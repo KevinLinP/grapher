@@ -18,11 +18,12 @@ pnpm test:watch # vitest in watch mode
 
 Node 22 (see `.nvmrc`) and pnpm 10.
 
-## Deploy (Cloudflare Pages, Git integration)
+## Deploy (Cloudflare Workers, Workers Builds)
 
-- Build command: `pnpm build`
-- Build output directory: `build`
-- Environment variable (if needed): `NODE_VERSION=22`
+- Worker `klp-grapher`, config in `wrangler.jsonc` (static assets only, served from `build`).
+- Pushes to `main`: `pnpm build`, then `pnpm exec wrangler deploy`.
+- Other branches: `pnpm build`, then `pnpm exec wrangler versions upload` (preview versions).
+- Custom domain: `grapher.klptos.org`.
 
 ## Data
 
