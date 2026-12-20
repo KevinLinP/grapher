@@ -21,8 +21,8 @@ Node 22 (see `.nvmrc`) and pnpm 10.
 ## Deploy (Cloudflare Workers, Workers Builds)
 
 - Worker `klp-grapher`, config in `wrangler.jsonc` (static assets only, served from `build`).
-- Pushes to `main`: `pnpm build`, then `npx wrangler deploy`.
-- Other branches: `pnpm build`, then `npx wrangler versions upload` (preview versions).
+- Pushes to `main`: `pnpm build`, then `pnpm exec wrangler deploy`.
+- Other branches: `pnpm build`, then `pnpm exec wrangler versions upload` (preview versions).
 - Custom domain: `grapher.klptos.org`.
 
 ## Data
