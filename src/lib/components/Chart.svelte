@@ -1,0 +1,300 @@
+<script lang="ts">
+	import * as d3 from 'd3';
+	import { dateToT, tToDate, type TimePoint } from '../math';
+	import type { ChartState } from '../state/chart.svelte';
+	import { fmtTick, fmtValue, MARGIN as m } from './format';
+
+	let {
+		chart,
+		width = 900,
+		height = 460
+	}: { chart: ChartState; width?: number; height?: number } = $props();
+
+	const uid = $props.id();
+	const DAY = 86_400_000;
+
+	const iw = $derived(Math.max(10, width - m.left - m.right));
+	const ih = $derived(Math.max(10, height - m.top - m.bottom));
+	const extent = $derived(chart.derived.extent);
+	const series = $derived(chart.derived.series);
+
+	const xFull = $derived(extent ? d3.scaleUtc().domain(extent).range([0, iw]) : null);
+	const domain = $derived.by((): [number, number] | null => {
+		if (!extent) return null;
+		const v = chart.config.view;
+		if (!v) return extent;
+		const a = Math.max(extent[0], dateToT(v[0]));
+		const b = Math.min(extent[1], dateToT(v[1]));
+		return b > a ? [a, b] : extent;
+	});
+	const x = $derived(domain ? d3.scaleUtc().domain(domain).range([0, iw]) : null);
+
+	const y = $derived.by(() => {
+		if (!domain) return null;
+		let lo = Infinity;
+		let hi = -Infinity;
+		const scan = (visibleOnly: boolean) => {
+			for (const s of series)
+				for (const p of s.points) {
+					if (visibleOnly && (p.t < domain[0] || p.t > domain[1])) continue;
+					if (p.v < lo) lo = p.v;
+					if (p.v > hi) hi = p.v;
+				}
+		};
+		scan(true);
+		if (!isFinite(lo)) scan(false);
+		if (!isFinite(lo)) return null;
+		if (lo === hi) {
+			lo *= 0.9;
+			hi = hi * 1.1 || 1;
+		}
+		if (chart.config.scale === 'log') {
+			return d3
+				.scaleLog()
+				.domain([lo / 1.08, hi * 1.08])
+				.nice()
+				.range([ih, 0]);
+		}
+		const pad = (hi - lo) * 0.05;
+		return d3
+			.scaleLinear()
+			.domain([lo - pad, hi + pad])
+			.nice()
+			.range([ih, 0]);
+	});
+
+	const xTicks = $derived(x ? x.ticks(Math.max(2, Math.floor(iw / 90))) : []);
+	const yTicks = $derived.by(() => {
+		if (!y) return [];
+		const t = y.ticks(6);
+		return t.length > 12 ? t.filter((_, i) => i % 2 === 0) : t;
+	});
+	const xFormat = $derived(x ? x.tickFormat() : () => '');
+
+	const lines = $derived.by(() => {
+		const xs = x;
+		const ys = y;
+		if (!xs || !ys || !domain) return [];
+		const gen = d3
+			.line<TimePoint>()
+			.x((p) => xs(p.t))
+			.y((p) => ys(p.v));
+		return series.map((s) => {
+			const visible = s.points.filter(
+				(p) => p.t >= domain[0] - 400 * DAY && p.t <= domain[1] + 400 * DAY
+			);
+			const inView = s.points.filter((p) => p.t >= domain[0] && p.t <= domain[1]);
+			return { s, d: gen(visible) ?? '', dots: inView.length <= 80 ? inView : [] };
+		});
+	});
+
+	const t0X = $derived.by(() => {
+		const t0 = chart.derived.t0;
+		if (!t0 || !x || !domain) return null;
+		const t = dateToT(t0);
+		return t >= domain[0] && t <= domain[1] ? x(t) : null;
+	});
+
+	// ---- hover ----
+	let hoverT = $state<number | null>(null);
+	const bisector = d3.bisector<TimePoint, number>((p) => p.t);
+	const bisect = (pts: TimePoint[], t: number) => bisector.center(pts, t);
+	const hover = $derived.by(() => {
+		if (hoverT === null || !x || !domain) return null;
+		const rows = series
+			.map((s) => {
+				if (!s.points.length) return null;
+				const p = s.points[bisect(s.points, hoverT!)];
+				if (p.t < domain[0] - 200 * DAY || p.t > domain[1] + 200 * DAY) return null;
+				return { s, p };
+			})
+			.filter((r) => r !== null);
+		if (!rows.length) return null;
+		const nearest = rows.reduce((a, b) =>
+			Math.abs(a.p.t - hoverT!) <= Math.abs(b.p.t - hoverT!) ? a : b
+		);
+		return { rows, t: nearest.p.t, px: x(nearest.p.t) };
+	});
+
+	function onMove(e: PointerEvent) {
+		if (!x) return;
+		const rect = (e.currentTarget as SVGRectElement).getBoundingClientRect();
+		hoverT = x.invert(e.clientX - rect.left).getTime();
+	}
+
+	// ---- zoom (wheel) & pan (drag) ----
+	let overlay = $state<SVGRectElement>();
+	let zoomBehavior = $state.raw<d3.ZoomBehavior<SVGRectElement, unknown>>();
+	let lastEmitted: string | null = null;
+	const viewKey = (v: [string, string] | null) => (v ? v.join('|') : 'full');
+
+	function transformFor(view: [string, string] | null) {
+		if (!view || !xFull) return d3.zoomIdentity;
+		const k = iw / (xFull(dateToT(view[1])) - xFull(dateToT(view[0])));
+		return d3.zoomIdentity.translate(-xFull(dateToT(view[0])) * k, 0).scale(k);
+	}
+
+	$effect(() => {
+		if (!overlay || !extent || !xFull || width <= 0) return;
+		const node = overlay;
+		const full = xFull;
+		const span = extent[1] - extent[0];
+		const zb = d3
+			.zoom<SVGRectElement, unknown>()
+			.extent([
+				[0, 0],
+				[iw, ih]
+			])
+			.translateExtent([
+				[0, 0],
+				[iw, ih]
+			])
+			.scaleExtent([1, Math.max(1, span / (60 * DAY))])
+			.filter((e: Event) => e.type !== 'dblclick' && !(e as MouseEvent).button)
+			.on('zoom', (e: d3.D3ZoomEvent<SVGRectElement, unknown>) => {
+				if (!e.sourceEvent) return;
+				const [a, b] = e.transform.rescaleX(full).domain();
+				const v: [string, string] | null =
+					e.transform.k <= 1.0001 ? null : [tToDate(a.getTime()), tToDate(b.getTime())];
+				lastEmitted = viewKey(v);
+				chart.setView(v);
+			});
+		const sel = d3.select(node);
+		sel.call(zb);
+		zoomBehavior = zb;
+		return () => {
+			sel.on('.zoom', null);
+		};
+	});
+
+	$effect(() => {
+		const zb = zoomBehavior;
+		const v = chart.config.view;
+		if (!zb || !overlay) return;
+		const key = viewKey(v);
+		if (key === lastEmitted) return;
+		lastEmitted = null;
+		const target = transformFor(v);
+		const cur = d3.zoomTransform(overlay);
+		if (Math.abs(cur.k - target.k) > 1e-6 || Math.abs(cur.x - target.x) > 0.01)
+			zb.transform(d3.select(overlay), target);
+	});
+</script>
+
+<div class="relative" style="width:{width}px; height:{height}px">
+	<svg {width} {height} role="img" aria-label="Time series chart" class="block select-none">
+		<defs>
+			<clipPath id="clip-{uid}"><rect width={iw} height={ih + 4} y={-2} /></clipPath>
+		</defs>
+		<text x={0} y={14} class="fill-zinc-600" font-size="12" data-testid="y-label">
+			{chart.derived.yLabel}
+		</text>
+		<g transform="translate({m.left},{m.top})">
+			{#if x && y}
+				{#each yTicks as t (t)}
+					<line x1={0} x2={iw} y1={y(t)} y2={y(t)} stroke="#e4e4e7" />
+					<text x={-8} y={y(t)} dy="0.32em" text-anchor="end" font-size="11" class="fill-zinc-500">
+						{fmtTick(t)}
+					</text>
+				{/each}
+				<line x1={0} x2={iw} y1={ih} y2={ih} stroke="#a1a1aa" />
+				{#each xTicks as t (t.getTime())}
+					<line x1={x(t)} x2={x(t)} y1={ih} y2={ih + 4} stroke="#a1a1aa" />
+					<text x={x(t)} y={ih + 17} text-anchor="middle" font-size="11" class="fill-zinc-500">
+						{xFormat(t)}
+					</text>
+				{/each}
+
+				<g clip-path="url(#clip-{uid})">
+					{#if t0X !== null}
+						<line
+							x1={t0X}
+							x2={t0X}
+							y1={0}
+							y2={ih}
+							stroke="#71717a"
+							stroke-dasharray="4 4"
+							opacity="0.7"
+							data-testid="t0-line"
+						/>
+					{/if}
+					{#each lines as l (l.s.id)}
+						<path
+							d={l.d}
+							fill="none"
+							stroke={l.s.color}
+							stroke-width="2"
+							stroke-linejoin="round"
+							data-series={l.s.id}
+						/>
+						{#each l.dots as p (p.t)}
+							<circle cx={x(p.t)} cy={y(p.v)} r="2.5" fill={l.s.color} />
+						{/each}
+					{/each}
+				</g>
+				{#if t0X !== null}
+					<text x={t0X + 4} y={10} font-size="10" class="fill-zinc-500">t0</text>
+				{/if}
+
+				{#if hover}
+					<line
+						x1={hover.px}
+						x2={hover.px}
+						y1={0}
+						y2={ih}
+						stroke="#52525b"
+						stroke-width="1"
+						pointer-events="none"
+					/>
+					{#each hover.rows as r (r.s.id)}
+						<circle
+							cx={x(r.p.t)}
+							cy={y(r.p.v)}
+							r="4.5"
+							fill={r.s.color}
+							stroke="white"
+							stroke-width="2"
+							pointer-events="none"
+						/>
+					{/each}
+				{/if}
+			{:else}
+				<text x={iw / 2} y={ih / 2} text-anchor="middle" class="fill-zinc-400" font-size="14">
+					No series to display
+				</text>
+			{/if}
+			<rect
+				bind:this={overlay}
+				width={iw}
+				height={ih}
+				fill="transparent"
+				style="cursor: crosshair; touch-action: none"
+				role="presentation"
+				onpointermove={onMove}
+				onpointerleave={() => (hoverT = null)}
+			/>
+		</g>
+	</svg>
+
+	{#if hover && x}
+		<div
+			class="pointer-events-none absolute z-10 rounded-md border border-zinc-200 bg-white/95 px-3 py-2 text-xs shadow-md"
+			style="top:{m.top + 6}px; {hover.px > iw * 0.6
+				? `right:${width - m.left - hover.px + 12}px`
+				: `left:${m.left + hover.px + 12}px`}"
+			data-testid="tooltip"
+		>
+			<div class="mb-1 font-medium text-zinc-700">{tToDate(hover.t)}</div>
+			{#each hover.rows as r (r.s.id)}
+				<div class="flex items-center gap-2 whitespace-nowrap">
+					<span class="inline-block size-2 rounded-full" style="background:{r.s.color}"></span>
+					<span class="text-zinc-600">{r.s.label}</span>
+					<span class="ml-auto pl-3 font-medium text-zinc-900 tabular-nums">{fmtValue(r.p.v)}</span>
+					{#if Math.abs(r.p.t - hover.t) > 45 * DAY}
+						<span class="text-zinc-400">{tToDate(r.p.t)}</span>
+					{/if}
+				</div>
+			{/each}
+		</div>
+	{/if}
+</div>
