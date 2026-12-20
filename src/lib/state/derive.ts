@@ -64,17 +64,12 @@ export interface Derived {
 	sources: SeriesMeta[];
 }
 
-/** Light-surface categorical palette, indexed by catalog group order. */
-export const PALETTE = [
-	'#257de0',
-	'#f47230',
-	'#00b894',
-	'#f2a600',
-	'#ee7fac',
-	'#008a17',
-	'#6a4ce2',
-	'#ec4647'
-];
+/**
+ * Categorical palette slots, indexed by catalog group order. The actual colors
+ * are CSS custom properties (--series-0 … --series-7) defined per theme in
+ * routes/layout.css, so a series keeps its hue identity across light/dark.
+ */
+export const PALETTE = Array.from({ length: 8 }, (_, i) => `var(--series-${i})`);
 
 export function groupColor(group: string): string {
 	const i = groups().findIndex((g) => g.group === group);

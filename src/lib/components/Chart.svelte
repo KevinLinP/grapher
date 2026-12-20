@@ -203,21 +203,40 @@
 		<defs>
 			<clipPath id="clip-{uid}"><rect width={iw} height={ih + 4} y={-2} /></clipPath>
 		</defs>
-		<text x={0} y={14} class="fill-zinc-600" font-size="12" data-testid="y-label">
+		<text
+			x={0}
+			y={14}
+			class="fill-zinc-600 dark:fill-zinc-300"
+			font-size="12"
+			data-testid="y-label"
+		>
 			{chart.derived.yLabel}
 		</text>
 		<g transform="translate({m.left},{m.top})">
 			{#if x && y}
 				{#each yTicks as t (t)}
-					<line x1={0} x2={iw} y1={y(t)} y2={y(t)} stroke="#e4e4e7" />
-					<text x={-8} y={y(t)} dy="0.32em" text-anchor="end" font-size="11" class="fill-zinc-500">
+					<line x1={0} x2={iw} y1={y(t)} y2={y(t)} stroke="var(--grid)" />
+					<text
+						x={-8}
+						y={y(t)}
+						dy="0.32em"
+						text-anchor="end"
+						font-size="11"
+						class="fill-zinc-500 dark:fill-zinc-400"
+					>
 						{fmtTick(t)}
 					</text>
 				{/each}
-				<line x1={0} x2={iw} y1={ih} y2={ih} stroke="#a1a1aa" />
+				<line x1={0} x2={iw} y1={ih} y2={ih} stroke="var(--axis)" />
 				{#each xTicks as t (t.getTime())}
-					<line x1={x(t)} x2={x(t)} y1={ih} y2={ih + 4} stroke="#a1a1aa" />
-					<text x={x(t)} y={ih + 17} text-anchor="middle" font-size="11" class="fill-zinc-500">
+					<line x1={x(t)} x2={x(t)} y1={ih} y2={ih + 4} stroke="var(--axis)" />
+					<text
+						x={x(t)}
+						y={ih + 17}
+						text-anchor="middle"
+						font-size="11"
+						class="fill-zinc-500 dark:fill-zinc-400"
+					>
 						{xFormat(t)}
 					</text>
 				{/each}
@@ -229,7 +248,7 @@
 							x2={t0X}
 							y1={0}
 							y2={ih}
-							stroke="#71717a"
+							stroke="var(--t0)"
 							stroke-dasharray="4 4"
 							opacity="0.7"
 							data-testid="t0-line"
@@ -250,7 +269,7 @@
 					{/each}
 				</g>
 				{#if t0X !== null}
-					<text x={t0X + 4} y={10} font-size="10" class="fill-zinc-500">t0</text>
+					<text x={t0X + 4} y={10} font-size="10" class="fill-zinc-500 dark:fill-zinc-400">t0</text>
 				{/if}
 
 				{#if hover}
@@ -259,7 +278,7 @@
 						x2={hover.px}
 						y1={0}
 						y2={ih}
-						stroke="#52525b"
+						stroke="var(--crosshair)"
 						stroke-width="1"
 						pointer-events="none"
 					/>
@@ -269,14 +288,20 @@
 							cy={y(r.p.v)}
 							r="4.5"
 							fill={r.s.color}
-							stroke="white"
+							stroke="var(--dot-ring)"
 							stroke-width="2"
 							pointer-events="none"
 						/>
 					{/each}
 				{/if}
 			{:else}
-				<text x={iw / 2} y={ih / 2} text-anchor="middle" class="fill-zinc-400" font-size="14">
+				<text
+					x={iw / 2}
+					y={ih / 2}
+					text-anchor="middle"
+					class="fill-zinc-400 dark:fill-zinc-500"
+					font-size="14"
+				>
 					No series to display
 				</text>
 			{/if}
@@ -295,20 +320,23 @@
 
 	{#if hover && x}
 		<div
-			class="pointer-events-none absolute z-10 rounded-md border border-zinc-200 bg-white/95 px-3 py-2 text-xs shadow-md"
-			style="top:{m.top + 6}px; {hover.px > iw * 0.6
+			class="pointer-events-none absolute z-10 rounded-md border px-3 py-2 text-xs"
+			style="background:var(--tooltip-bg); border-color:var(--tooltip-border); box-shadow:var(--tooltip-shadow); top:{m.top +
+				6}px; {hover.px > iw * 0.6
 				? `right:${width - m.left - hover.px + 12}px`
 				: `left:${m.left + hover.px + 12}px`}"
 			data-testid="tooltip"
 		>
-			<div class="mb-1 font-medium text-zinc-700">{tToDate(hover.t)}</div>
+			<div class="mb-1 font-medium text-zinc-700 dark:text-zinc-200">{tToDate(hover.t)}</div>
 			{#each hover.rows as r (r.s.id)}
 				<div class="flex items-center gap-2 whitespace-nowrap">
 					<span class="inline-block size-2 rounded-full" style="background:{r.s.color}"></span>
-					<span class="text-zinc-600">{r.s.label}</span>
-					<span class="ml-auto pl-3 font-medium text-zinc-900 tabular-nums">{fmtValue(r.p.v)}</span>
+					<span class="text-zinc-600 dark:text-zinc-300">{r.s.label}</span>
+					<span class="ml-auto pl-3 font-medium text-zinc-900 tabular-nums dark:text-zinc-50">
+						{fmtValue(r.p.v)}
+					</span>
 					{#if Math.abs(r.p.t - hover.t) > 45 * DAY}
-						<span class="text-zinc-400">{tToDate(r.p.t)}</span>
+						<span class="text-zinc-500 dark:text-zinc-400">{tToDate(r.p.t)}</span>
 					{/if}
 				</div>
 			{/each}

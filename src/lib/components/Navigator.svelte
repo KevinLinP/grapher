@@ -67,11 +67,11 @@
 		const g = d3.select(brushG);
 		g.call(b);
 		g.select('.selection')
-			.attr('fill', '#257de0')
+			.attr('fill', 'var(--brush-fill)')
 			.attr('fill-opacity', 0.14)
-			.attr('stroke', '#1757ac')
+			.attr('stroke', 'var(--brush-stroke)')
 			.attr('stroke-width', 1);
-		g.selectAll('.handle').attr('fill', '#1757ac').attr('fill-opacity', 0.5);
+		g.selectAll('.handle').attr('fill', 'var(--brush-stroke)').attr('fill-opacity', 0.5);
 		brush = b;
 		return () => {
 			g.on('.brush', null);
@@ -123,7 +123,7 @@
 
 <svg {width} {height} role="group" aria-label="Timeline navigator" class="block select-none">
 	<g transform="translate({m.left},{m.top})">
-		<rect width={iw} height={ih} fill="#fafafa" stroke="#e4e4e7" />
+		<rect width={iw} height={ih} fill="var(--nav-bg)" stroke="var(--nav-border)" />
 		{#each lines as l (l.s.id)}
 			<path
 				d={l.d}
@@ -143,15 +143,21 @@
 					x2={markerX}
 					y1={0}
 					y2={ih}
-					stroke="#c2410c"
+					stroke="var(--fit-marker)"
 					stroke-width="2"
 					stroke-dasharray="3 2"
 				/>
-				<path d="M{markerX - 5},0 h10 l-5,7 z" fill="#c2410c" />
+				<path d="M{markerX - 5},0 h10 l-5,7 z" fill="var(--fit-marker)" />
 			</g>
 		{/if}
 		{#each ticks as t (t.getTime())}
-			<text x={x!(t)} y={ih + 14} text-anchor="middle" font-size="10" class="fill-zinc-500">
+			<text
+				x={x!(t)}
+				y={ih + 14}
+				text-anchor="middle"
+				font-size="10"
+				class="fill-zinc-500 dark:fill-zinc-400"
+			>
 				{xFormat(t)}
 			</text>
 		{/each}

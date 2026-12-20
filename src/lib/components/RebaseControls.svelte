@@ -27,8 +27,9 @@
 		{ value: 'index', label: 'Index' },
 		{ value: 'divide', label: 'Divide by' }
 	];
-	const input = 'w-full rounded-md border border-zinc-300 bg-white px-2 py-1 text-sm text-zinc-800';
-	const lbl = 'mb-1 block text-xs text-zinc-500';
+	const input =
+		'w-full rounded-md border border-zinc-300 bg-white px-2 py-1 text-sm text-zinc-800 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100';
+	const lbl = 'mb-1 block text-xs text-zinc-500 dark:text-zinc-400';
 </script>
 
 <div class="space-y-3">
@@ -94,11 +95,14 @@
 					onchange={(e) => e.currentTarget.value && chart.setFitStart(e.currentTarget.value)}
 				/>
 			</label>
-			<p data-testid="fit-stats" class="rounded-md bg-zinc-100 px-2 py-1.5 text-xs text-zinc-700">
+			<p
+				data-testid="fit-stats"
+				class="rounded-md bg-zinc-100 px-2 py-1.5 text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200"
+			>
 				{#if fit}
 					Growth <strong>{(fit.annualRate * 100).toFixed(2)}%</strong> / yr · R²
 					<strong>{fit.r2.toFixed(3)}</strong>
-					<span class="text-zinc-500">({fit.n} pts, to {fit.endDate})</span>
+					<span class="text-zinc-500 dark:text-zinc-400">({fit.n} pts, to {fit.endDate})</span>
 				{:else}
 					Not enough data for a fit.
 				{/if}
