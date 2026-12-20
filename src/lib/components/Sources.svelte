@@ -6,11 +6,11 @@
 	const econ = $derived(chart.derived.sources.some((s) => s.source === 'The Economist'));
 </script>
 
+<!-- eslint-disable svelte/no-navigation-without-resolve -->
 <p class="text-xs leading-relaxed text-zinc-500" data-testid="sources">
 	{#if fred.length}
 		<span>Sources: U.S. Bureau of Labor Statistics, U.S. Census Bureau et al. via FRED (</span>
 		{#each fred as s, i (s.id)}
-			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
 			<a
 				class="underline hover:text-zinc-700"
 				href={s.sourceUrl}
@@ -24,7 +24,7 @@
 	{/if}
 	{#if econ}
 		<span>{fred.length ? '·' : 'Sources:'} Big Mac data:</span>
-		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+
 		<a
 			class="underline hover:text-zinc-700"
 			href="https://github.com/TheEconomist/big-mac-data"
