@@ -17,7 +17,8 @@
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write .",
 		"test": "vitest run",
-		"test:watch": "vitest"
+		"test:watch": "vitest",
+		"data:fetch": "tsx scripts/fetch-data.ts"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",

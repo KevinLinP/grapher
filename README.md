@@ -23,3 +23,20 @@ Node 22 (see `.nvmrc`) and pnpm 10.
 - Build command: `pnpm build`
 - Build output directory: `build`
 - Environment variable (if needed): `NODE_VERSION=22`
+
+## Data
+
+Series are downloaded by hand, normalized, and committed as JSON under `static/data/` (`<id>.json` per series plus `index.json` with first/last/count). The catalog of series lives in `src/lib/series/catalog.ts`.
+
+```sh
+pnpm data:fetch   # re-download everything and rewrite static/data/*.json
+```
+
+Sources:
+
+- [FRED](https://fred.stlouisfed.org/) (St. Louis Fed) CSV downloads, no API key: CPI-U (all items, food, shelter; SA and NSA), average egg and gasoline prices, median household income (nominal and real).
+- [The Economist Big Mac index](https://github.com/TheEconomist/big-mac-data) (`big-mac-raw-index.csv`, US rows).
+
+Big Mac data: The Economist, MIT (software) / CC BY 4.0 (data) — attribution required. Behind an HTTP proxy, run with `NODE_USE_ENV_PROXY=1 pnpm data:fetch`.
+
+Parsing lives in `scripts/lib/parse.ts` (unit-tested). The app loads series at runtime via `loadSeries` in `src/lib/series/load.ts`.
